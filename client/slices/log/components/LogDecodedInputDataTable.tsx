@@ -8,6 +8,9 @@ import type { ArrayElement } from 'types/utils';
 
 import AddressEntity from 'client/slices/address/components/entity/AddressEntity';
 
+import EncryptedValue from 'client/features/confidential/components/EncryptedValue';
+import { getEncryptedHashFromDecodedParam } from 'client/features/confidential/utils/encrypted-input';
+
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import { TruncatedText } from 'toolkit/components/truncation/TruncatedText';
 import CopyToClipboard from 'ui/shared/CopyToClipboard';
@@ -34,6 +37,18 @@ const HeaderItem = ({ children, isLoading }: { children: React.ReactNode; isLoad
 
 const Row = ({ name, type, indexed, value, isLoading }: ArrayElement<DecodedInput['parameters']> & { isLoading?: boolean }) => {
   const content = (() => {
+    const encryptedInput = getEncryptedHashFromDecodedParam(name, type, value);
+
+    if (encryptedInput) {
+      return (
+        <EncryptedValue
+          ctHash={ encryptedInput.ctHash }
+          utype={ encryptedInput.utype }
+          loading={ isLoading }
+        />
+      );
+    }
+
     if (type === 'address' && typeof value === 'string') {
       return (
         <AddressEntity

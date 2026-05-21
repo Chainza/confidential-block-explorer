@@ -10,6 +10,7 @@ function generateCspPolicy(isPrivateMode = false, nonce?: string) {
     isPrivateMode ? {} : descriptors.ad(nonce),
     isPrivateMode ? {} : descriptors.blockchainInteraction(),
     descriptors.cloudFlare(),
+    descriptors.confidential(),
     descriptors.flashblocks(),
     isPrivateMode ? {} : descriptors.googleAnalytics(),
     descriptors.googleFonts(),
