@@ -35,6 +35,7 @@ export const PAGE_TYPE_DICT: Record<Route['pathname'], string> = {
   '/account/watchlist': 'Watchlist',
   '/account/api-key': 'API keys',
   '/account/custom-abi': 'Custom ABI',
+  '/account/permits': 'Confidential permits',
   '/account/tag-address': 'Private tags',
   '/account/verified-addresses': 'Verified addresses',
   '/public-tags/submit': 'Submit public tag',

@@ -3,12 +3,15 @@
 import { Box, Flex, Spinner, Text } from '@chakra-ui/react';
 import React from 'react';
 
+import { route } from 'nextjs-routes';
+
 import AddressEntity from 'client/slices/address/components/entity/AddressEntity';
 
 import delay from 'client/shared/utils/delay';
 
 import { Button } from 'toolkit/chakra/button';
 import { IconButton } from 'toolkit/chakra/icon-button';
+import { Link } from 'toolkit/chakra/link';
 import IconSvg from 'ui/shared/IconSvg';
 
 import UserWalletAutoConnectAlert from '../UserWalletAutoConnectAlert';
@@ -54,6 +57,18 @@ const UserWalletMenuContent = ({ isAutoConnectDisabled, address, domain, isRecon
           </IconButton>
         ) }
       </Flex>
+      <Link
+        href={ route({ pathname: '/account/permits' }) }
+        display="flex"
+        alignItems="center"
+        columnGap={ 3 }
+        py="14px"
+        mt={ 4 }
+        variant="menu"
+      >
+        <IconSvg name="key" boxSize={ 5 } flexShrink={ 0 }/>
+        <Box textStyle="sm" fontWeight="500">Confidential permits</Box>
+      </Link>
       <Button size="sm" width="full" variant="outline" onClick={ onDisconnect } mt={ 6 }>
         Disconnect
       </Button>
