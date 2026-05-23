@@ -9,8 +9,12 @@ import type { TransactionLog } from 'client/slices/log/types/api';
 import { route } from 'nextjs-routes';
 
 // import searchIcon from 'icons/search.svg';
+import useApiQuery from 'client/api/hooks/useApiQuery';
+
 import AddressEntity from 'client/slices/address/components/entity/AddressEntity';
 import TxEntity from 'client/slices/tx/components/entity/TxEntity';
+
+import { getMatchingDecodedLogEvent } from 'client/features/confidential/utils/encrypted-abi';
 
 import { Alert } from 'toolkit/chakra/alert';
 import { Link } from 'toolkit/chakra/link';
@@ -52,6 +56,26 @@ const LogItem = ({
 }: Props) => {
 
   const hasTxInfo = type === 'address' && txHash;
+  const contractQuery = useApiQuery('general:contract', {
+    pathParams: { hash: address.hash },
+    queryOptions: {
+      enabled: Boolean(decoded && address.hash && !isLoading),
+      refetchOnMount: false,
+    },
+  });
+  const implementationAddressHash = address.implementations?.find((item) => item.address_hash && item.address_hash !== address.hash)?.address_hash;
+  const implementationContractQuery = useApiQuery('general:contract', {
+    pathParams: { hash: implementationAddressHash },
+    queryOptions: {
+      enabled: Boolean(decoded && implementationAddressHash && !isLoading),
+      refetchOnMount: false,
+    },
+  });
+  const eventAbi = React.useMemo(() => {
+    return decoded ?
+      getMatchingDecodedLogEvent(implementationContractQuery.data?.abi, decoded) ?? getMatchingDecodedLogEvent(contractQuery.data?.abi, decoded) :
+      undefined;
+  }, [ contractQuery.data?.abi, decoded, implementationContractQuery.data?.abi ]);
 
   return (
     <Grid
@@ -120,7 +144,7 @@ const LogItem = ({
         <>
           <RowHeader isLoading={ isLoading }>Decode input data</RowHeader>
           <GridItem>
-            <LogDecodedInputData data={ decoded } isLoading={ isLoading }/>
+            <LogDecodedInputData data={ decoded } eventAbi={ eventAbi } isLoading={ isLoading }/>
           </GridItem>
         </>
       ) }

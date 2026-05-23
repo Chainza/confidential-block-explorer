@@ -14,8 +14,9 @@ import { isConfidentialTokenType } from 'client/slices/token/utils/token-types';
 
 import AddressFromTo from 'client/slices/address/components/from-to/AddressFromTo';
 
+import TokenTransferEncryptedValue from 'client/features/confidential/components/TokenTransferEncryptedValue';
+
 import { Skeleton } from 'toolkit/chakra/skeleton';
-import ConfidentialTokenValue from 'ui/shared/value/ConfidentialTokenValue';
 
 import TokenTransferSnippetFiat from './TokenTransferSnippetFiat';
 import TokenTransferSnippetNft from './TokenTransferSnippetNft';
@@ -35,7 +36,7 @@ const TokenTransferSnippet = ({ data, isLoading, noAddressIcons = true }: Props)
     }
 
     if (data.token && isConfidentialTokenType(data.token.type)) {
-      return <ConfidentialTokenValue token={ data.token } loading={ false }/>;
+      return <TokenTransferEncryptedValue transfer={ data } loading={ false } showTokenSymbol/>;
     }
 
     switch (data.token?.type) {

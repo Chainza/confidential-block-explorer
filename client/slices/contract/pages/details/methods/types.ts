@@ -24,7 +24,12 @@ export interface AbiFallback extends Pick<AbiFallbackViem, 'type' | 'payable'> {
 export type SmartContractMethodCustomFields = { method_id: string } | { is_invalid: boolean };
 export type SmartContractMethodRead = AbiFunction & SmartContractMethodCustomFields;
 export type SmartContractMethodWrite = AbiFunction & SmartContractMethodCustomFields | AbiFallback | AbiReceive;
-export type SmartContractMethod = SmartContractMethodRead | SmartContractMethodWrite;
+export type SmartContractMethodRegular = SmartContractMethodRead | SmartContractMethodWrite;
+export type SmartContractMethodConfidential = SmartContractMethodRegular & {
+  is_confidential_variant: true;
+  original_item: SmartContractMethodRegular;
+};
+export type SmartContractMethod = SmartContractMethodRegular | SmartContractMethodConfidential;
 
 export interface FormSubmitResultPublicClient {
   source: 'public_client';

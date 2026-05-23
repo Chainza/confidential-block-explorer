@@ -43,6 +43,7 @@ const TEMPLATE_MAP: Record<Route['pathname'], string> = {
   '/account/watchlist': '%network_name% - watchlist',
   '/account/api-key': '%network_name% - API keys',
   '/account/custom-abi': '%network_name% - custom ABI',
+  '/account/permits': '%network_name% - confidential permits',
   '/account/tag-address': '%network_name% - private tags',
   '/account/verified-addresses': '%network_name% - my verified addresses',
   '/public-tags/submit': '%network_name% - public tag requests',

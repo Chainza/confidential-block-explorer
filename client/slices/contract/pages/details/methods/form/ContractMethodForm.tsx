@@ -17,7 +17,7 @@ import { useDisclosure } from 'toolkit/hooks/useDisclosure';
 import { SECOND } from 'toolkit/utils/consts';
 import IconSvg from 'ui/shared/IconSvg';
 
-import { isReadMethod, isWriteMethod } from '../utils';
+import { isConfidentialMethodVariant, isReadMethod, isWriteMethod } from '../utils';
 import ContractMethodFieldAccordion from './ContractMethodFieldAccordion';
 import ContractMethodFieldInput from './ContractMethodFieldInput';
 import ContractMethodFieldInputArray from './ContractMethodFieldInputArray';
@@ -67,6 +67,7 @@ const ContractMethodForm = ({ data, attempt, onSubmit, onReset, isOpen }: Props)
   }, [ calldataButtonTooltip ]);
 
   const methodType = isReadMethod(data) ? 'read' : 'write';
+  const isConfidential = isConfidentialMethodVariant(data);
 
   const onFormSubmit: SubmitHandler<ContractMethodFormFields> = React.useCallback(async(formData) => {
     const args = transformFormDataToMethodArgs(formData);
@@ -176,7 +177,7 @@ const ContractMethodForm = ({ data, attempt, onSubmit, onReset, isOpen }: Props)
   })();
 
   const secondaryButton = (() => {
-    if (methodType === 'read') {
+    if (methodType === 'read' || isConfidential) {
       return null;
     }
 
@@ -203,6 +204,10 @@ const ContractMethodForm = ({ data, attempt, onSubmit, onReset, isOpen }: Props)
   })();
 
   const copyCallDataButton = (() => {
+    if (isConfidential) {
+      return null;
+    }
+
     if (inputs.length === 0) {
       return null;
     }

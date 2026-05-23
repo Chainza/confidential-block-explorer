@@ -6,6 +6,9 @@ import type { AbiParameter } from 'viem';
 
 import { route } from 'nextjs-routes';
 
+import EncryptedValue from 'client/features/confidential/components/EncryptedValue';
+import { getEncryptedValueFromContractResult } from 'client/features/confidential/utils/encrypted-abi';
+
 import { Link } from 'toolkit/chakra/link';
 import CopyToClipboard from 'ui/shared/CopyToClipboard';
 
@@ -38,6 +41,12 @@ interface Props {
 const ItemPrimitive = ({ abiParameter, data, level, hideLabel }: Props) => {
 
   const value = (() => {
+    const encryptedValue = getEncryptedValueFromContractResult(abiParameter, data);
+
+    if (encryptedValue) {
+      return <EncryptedValue ctHash={ encryptedValue.ctHash } utype={ encryptedValue.utype } minimal/>;
+    }
+
     if (abiParameter.type === 'address' && typeof data === 'string') {
       return (
         <>

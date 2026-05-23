@@ -5,7 +5,13 @@ import { scroller } from 'react-scroll';
 
 import type { SmartContractMethod } from './types';
 
-export const getElementId = (data: SmartContractMethod) => {
+import { isConfidentialMethodVariant } from './utils';
+
+export const getElementId = (data: SmartContractMethod): string => {
+  if (isConfidentialMethodVariant(data)) {
+    return `${ getElementId(data.original_item) }-confidential`;
+  }
+
   if ('method_id' in data) {
     return data.method_id;
   }

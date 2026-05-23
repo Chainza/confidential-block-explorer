@@ -39,6 +39,7 @@ import Web3Provider from 'ui/shared/web3/Web3Provider';
 const RewardsContextProvider = dynamic(() => import('client/features/rewards/context').then(module => module.RewardsContextProvider), { ssr: false });
 const RewardsLoginModal = dynamic(() => import('client/features/rewards/components/login/RewardsLoginModal'), { ssr: false });
 const RewardsActivityTracker = dynamic(() => import('client/features/rewards/components/RewardsActivityTracker'), { ssr: false });
+const CofheProvider = dynamic(() => import('client/features/confidential/context').then(module => module.CofheProvider), { ssr: false });
 
 import 'client/shared/i18n/set-locale';
 // import 'focus-visible/dist/focus-visible';
@@ -115,23 +116,25 @@ function MyApp({ Component, pageProps, router }: AppPropsWithLayout) {
           >
             <QueryClientProvider client={ queryClient }>
               <Web3Provider>
-                <AppContextProvider pageProps={ pageProps }>
-                  <GrowthBookProvider growthbook={ growthBook }>
-                    <SocketProvider url={ socketUrl }>
-                      <RewardsProvider>
-                        <MarketplaceContextProvider>
-                          <SettingsContextProvider>
-                            <CsvExportContextProvider>
-                              { content }
-                            </CsvExportContextProvider>
-                          </SettingsContextProvider>
-                        </MarketplaceContextProvider>
-                      </RewardsProvider>
-                    </SocketProvider>
-                  </GrowthBookProvider>
-                  <ReactQueryDevtools buttonPosition="bottom-left" position="left"/>
-                  <GoogleAnalytics/>
-                </AppContextProvider>
+                <CofheProvider>
+                  <AppContextProvider pageProps={ pageProps }>
+                    <GrowthBookProvider growthbook={ growthBook }>
+                      <SocketProvider url={ socketUrl }>
+                        <RewardsProvider>
+                          <MarketplaceContextProvider>
+                            <SettingsContextProvider>
+                              <CsvExportContextProvider>
+                                { content }
+                              </CsvExportContextProvider>
+                            </SettingsContextProvider>
+                          </MarketplaceContextProvider>
+                        </RewardsProvider>
+                      </SocketProvider>
+                    </GrowthBookProvider>
+                    <ReactQueryDevtools buttonPosition="bottom-left" position="left"/>
+                    <GoogleAnalytics/>
+                  </AppContextProvider>
+                </CofheProvider>
               </Web3Provider>
             </QueryClientProvider>
           </AppErrorBoundary>
