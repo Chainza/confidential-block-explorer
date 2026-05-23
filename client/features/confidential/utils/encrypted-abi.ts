@@ -91,6 +91,15 @@ export const getEncryptedValueFromDecodedParam = (
     getEncryptedHashFromDecodedParam(decodedParam.name, decodedParam.type, decodedParam.value);
 };
 
+export const getEncryptedValueFromContractResult = (abiParameter: AbiParameter | undefined, value: unknown): EncryptedValue | undefined => {
+  if (!abiParameter || value === undefined || value === null) {
+    return;
+  }
+
+  return getEncryptedValueFromAbiParam(abiParameter, value) ??
+    getEncryptedHashFromDecodedParam(abiParameter.name || '', abiParameter.type, value);
+};
+
 export const getFirstEncryptedValueFromDecodedLog = (
   eventAbi: AbiEvent | undefined,
   data: DecodedInput | null | undefined,

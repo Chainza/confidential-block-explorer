@@ -156,7 +156,7 @@ const EncryptedValue = ({ ctHash, utype, encryptedPreview, minimal, renderDecryp
   }
 
   return (
-    <Flex direction="column" gap={ 2 } alignItems="flex-start" minW={ 0 }>
+    <Flex direction="column" gap={ 2 } alignItems="flex-start" minW={ 0 } display={ minimal ? 'inline-flex' : 'flex' }>
       <Flex alignItems="center" gap={ 2 } minW={ 0 } flexWrap="wrap">
         { !minimal && <Badge colorPalette="purple" loading={ loading }>encrypted</Badge> }
         <MenuRoot>
