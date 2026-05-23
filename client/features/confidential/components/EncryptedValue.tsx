@@ -20,6 +20,9 @@ import { useCofhe } from '../context';
 interface Props {
   ctHash: string;
   utype: FheTypes;
+  encryptedPreview?: React.ReactNode;
+  minimal?: boolean;
+  renderDecryptedValue?: (value: string) => React.ReactNode;
   loading?: boolean;
 }
 
@@ -87,7 +90,7 @@ const PermitOption = ({ permit, isActive, isDecrypting, onDecrypt }: PermitOptio
   );
 };
 
-const EncryptedValue = ({ ctHash, utype, loading }: Props) => {
+const EncryptedValue = ({ ctHash, utype, encryptedPreview, minimal, renderDecryptedValue, loading }: Props) => {
   const { client, isSupported } = useCofhe();
   const { activePermit, permits } = useCofhePermits();
 
@@ -146,7 +149,7 @@ const EncryptedValue = ({ ctHash, utype, loading }: Props) => {
     return (
       <Tooltip content={ ctHash } interactive>
         <Box as="span" color="green.500" fontWeight={ 600 } whiteSpace="nowrap">
-          [{ decryptedValue }]
+          [{ renderDecryptedValue ? renderDecryptedValue(decryptedValue) : decryptedValue }]
         </Box>
       </Tooltip>
     );
@@ -155,7 +158,7 @@ const EncryptedValue = ({ ctHash, utype, loading }: Props) => {
   return (
     <Flex direction="column" gap={ 2 } alignItems="flex-start" minW={ 0 }>
       <Flex alignItems="center" gap={ 2 } minW={ 0 } flexWrap="wrap">
-        <Badge colorPalette="purple" loading={ loading }>encrypted</Badge>
+        { !minimal && <Badge colorPalette="purple" loading={ loading }>encrypted</Badge> }
         <MenuRoot>
           <MenuTrigger asChild>
             <Button
@@ -174,7 +177,7 @@ const EncryptedValue = ({ ctHash, utype, loading }: Props) => {
               disabled={ loading || !isSupported || isDecrypting }
               _hover={{ borderStyle: 'solid' }}
             >
-              <TruncatedText text={ ctHash } loading={ loading }/>
+              { encryptedPreview ?? <TruncatedText text={ ctHash } loading={ loading }/> }
             </Button>
           </MenuTrigger>
           <MenuContent>
@@ -190,7 +193,7 @@ const EncryptedValue = ({ ctHash, utype, loading }: Props) => {
             </MenuItem>
           </MenuContent>
         </MenuRoot>
-        <CopyToClipboard text={ ctHash } isLoading={ loading }/>
+        { !minimal && <CopyToClipboard text={ ctHash } isLoading={ loading }/> }
       </Flex>
       { isDecrypting && (
         <Text textStyle="xs" color="text.secondary">

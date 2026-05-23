@@ -12,13 +12,14 @@ import TokenEntity from 'client/slices/token/components/entity/TokenEntity';
 import TxEntity from 'client/slices/tx/components/entity/TxEntity';
 import TxAdditionalInfo from 'client/slices/tx/components/TxAdditionalInfo';
 
+import TokenTransferEncryptedValue from 'client/features/confidential/components/TokenTransferEncryptedValue';
+
 import { Badge } from 'toolkit/chakra/badge';
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import NftEntity from 'ui/shared/entities/nft/NftEntity';
 import ListItemMobile from 'ui/shared/ListItemMobile/ListItemMobile';
 import TimeWithTooltip from 'ui/shared/time/TimeWithTooltip';
 import AssetValue from 'ui/shared/value/AssetValue';
-import ConfidentialValue from 'ui/shared/value/ConfidentialValue';
 
 import TokenTransferTypeBadge from '../TokenTransferTypeBadge';
 
@@ -30,21 +31,22 @@ type Props = TokenTransfer & {
   chainData?: ClusterChainConfig;
 };
 
-const TokenTransferListItem = ({
-  token,
-  total,
-  transaction_hash: txHash,
-  from,
-  to,
-  baseAddress,
-  showTxInfo,
-  type,
-  token_type: transferTokenType,
-  timestamp,
-  enableTimeIncrement,
-  isLoading,
-  chainData,
-}: Props) => {
+const TokenTransferListItem = (props: Props) => {
+  const {
+    token,
+    total,
+    transaction_hash: txHash,
+    from,
+    to,
+    baseAddress,
+    showTxInfo,
+    type,
+    token_type: transferTokenType,
+    timestamp,
+    enableTimeIncrement,
+    isLoading,
+    chainData,
+  } = props;
   return (
     <ListItemMobile rowGap={ 3 }>
       <Flex w="100%" justifyContent="space-between">
@@ -98,7 +100,7 @@ const TokenTransferListItem = ({
         isLoading={ isLoading }
         w="100%"
       />
-      { total && 'value' in total && total.value !== null && (
+      { total && 'value' in total && total.value !== null && (!token || !isConfidentialTokenType(token.type)) && (
         <Flex columnGap={ 2 } w="100%">
           <Skeleton loading={ isLoading } fontWeight={ 500 } flexShrink={ 0 }>Value</Skeleton>
           <AssetValue
@@ -111,10 +113,10 @@ const TokenTransferListItem = ({
         </Flex>
       ) }
 
-      { token && isConfidentialTokenType(token.type) && (!total || !('value' in total) || total.value === null) && (
+      { token && isConfidentialTokenType(token.type) && (
         <Flex columnGap={ 2 } w="100%">
           <Skeleton loading={ isLoading } fontWeight={ 500 } flexShrink={ 0 }>Value</Skeleton>
-          <ConfidentialValue loading={ isLoading } color="text.secondary"/>
+          <TokenTransferEncryptedValue transfer={ props } loading={ isLoading } color="text.secondary"/>
         </Flex>
       ) }
     </ListItemMobile>

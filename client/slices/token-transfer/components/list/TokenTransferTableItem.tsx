@@ -12,6 +12,8 @@ import TokenEntity from 'client/slices/token/components/entity/TokenEntity';
 import TxEntity from 'client/slices/tx/components/entity/TxEntity';
 import TxAdditionalInfo from 'client/slices/tx/components/TxAdditionalInfo';
 
+import TokenTransferEncryptedValue from 'client/features/confidential/components/TokenTransferEncryptedValue';
+
 import { Badge } from 'toolkit/chakra/badge';
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import { TableCell, TableRow } from 'toolkit/chakra/table';
@@ -19,7 +21,6 @@ import NftEntity from 'ui/shared/entities/nft/NftEntity';
 import ChainIcon from 'ui/shared/externalChains/ChainIcon';
 import TimeWithTooltip from 'ui/shared/time/TimeWithTooltip';
 import AssetValue from 'ui/shared/value/AssetValue';
-import ConfidentialValue from 'ui/shared/value/ConfidentialValue';
 
 import TokenTransferTypeBadge from '../TokenTransferTypeBadge';
 
@@ -31,21 +32,22 @@ type Props = TokenTransfer & {
   chainData?: ClusterChainConfig;
 };
 
-const TokenTransferTableItem = ({
-  token,
-  total,
-  transaction_hash: txHash,
-  from,
-  to,
-  baseAddress,
-  showTxInfo,
-  type,
-  token_type: transferTokenType,
-  timestamp,
-  enableTimeIncrement,
-  isLoading,
-  chainData,
-}: Props) => {
+const TokenTransferTableItem = (props: Props) => {
+  const {
+    token,
+    total,
+    transaction_hash: txHash,
+    from,
+    to,
+    baseAddress,
+    showTxInfo,
+    type,
+    token_type: transferTokenType,
+    timestamp,
+    enableTimeIncrement,
+    isLoading,
+    chainData,
+  } = props;
 
   return (
     <TableRow alignItems="top">
@@ -130,8 +132,8 @@ const TokenTransferTableItem = ({
         />
       </TableCell>
       <TableCell isNumeric verticalAlign="top">
-        { token && isConfidentialTokenType(token.type) && (!total || !('value' in total) || total.value === null) ? (
-          <ConfidentialValue loading={ isLoading } mt="4px"/>
+        { token && isConfidentialTokenType(token.type) ? (
+          <TokenTransferEncryptedValue transfer={ props } loading={ isLoading } mt="4px"/>
         ) : (
           <AssetValue
             amount={ total && 'value' in total && total.value !== null ? total.value : null }

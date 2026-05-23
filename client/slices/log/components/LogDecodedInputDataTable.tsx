@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-Blockscout
 
 import { Flex, Grid } from '@chakra-ui/react';
+import type { AbiEvent } from 'abitype';
 import React from 'react';
 
 import type { DecodedInput } from 'client/slices/log/types/api';
@@ -9,7 +10,7 @@ import type { ArrayElement } from 'types/utils';
 import AddressEntity from 'client/slices/address/components/entity/AddressEntity';
 
 import EncryptedValue from 'client/features/confidential/components/EncryptedValue';
-import { getEncryptedHashFromDecodedParam } from 'client/features/confidential/utils/encrypted-input';
+import { getEncryptedValueFromDecodedParam } from 'client/features/confidential/utils/encrypted-abi';
 
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import { TruncatedText } from 'toolkit/components/truncation/TruncatedText';
@@ -17,6 +18,7 @@ import CopyToClipboard from 'ui/shared/CopyToClipboard';
 
 interface Props {
   data: DecodedInput['parameters'];
+  eventAbi?: AbiEvent;
   isLoading?: boolean;
 }
 
@@ -35,9 +37,17 @@ const HeaderItem = ({ children, isLoading }: { children: React.ReactNode; isLoad
   );
 };
 
-const Row = ({ name, type, indexed, value, isLoading }: ArrayElement<DecodedInput['parameters']> & { isLoading?: boolean }) => {
+const Row = ({
+  name,
+  type,
+  indexed,
+  value,
+  eventAbi,
+  parameterIndex,
+  isLoading,
+}: ArrayElement<DecodedInput['parameters']> & { eventAbi?: AbiEvent; parameterIndex: number; isLoading?: boolean }) => {
   const content = (() => {
-    const encryptedInput = getEncryptedHashFromDecodedParam(name, type, value);
+    const encryptedInput = getEncryptedValueFromDecodedParam(eventAbi?.inputs[parameterIndex], { name, type, value, indexed });
 
     if (encryptedInput) {
       return (
@@ -88,7 +98,7 @@ const Row = ({ name, type, indexed, value, isLoading }: ArrayElement<DecodedInpu
   );
 };
 
-const LogDecodedInputDataTable = ({ data, isLoading }: Props) => {
+const LogDecodedInputDataTable = ({ data, eventAbi, isLoading }: Props) => {
   const hasIndexed = data.some(({ indexed }) => indexed !== undefined);
 
   const gridTemplateColumnsBase = hasIndexed ?
@@ -115,9 +125,9 @@ const LogDecodedInputDataTable = ({ data, isLoading }: Props) => {
       <HeaderItem isLoading={ isLoading }>Type</HeaderItem>
       { hasIndexed && <HeaderItem isLoading={ isLoading }>Inde<wbr/>xed?</HeaderItem> }
       <HeaderItem isLoading={ isLoading }>Data</HeaderItem>
-      { data.map((item) => {
+      { data.map((item, index) => {
 
-        return <Row key={ item.name } { ...item } isLoading={ isLoading }/>;
+        return <Row key={ item.name } { ...item } eventAbi={ eventAbi } parameterIndex={ index } isLoading={ isLoading }/>;
       }) }
     </Grid>
   );

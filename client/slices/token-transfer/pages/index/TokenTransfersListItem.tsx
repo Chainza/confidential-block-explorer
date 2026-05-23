@@ -10,11 +10,12 @@ import AddressEntity from 'client/slices/address/components/entity/AddressEntity
 import BlockEntity from 'client/slices/block/components/entity/BlockEntity';
 import TxEntity from 'client/slices/tx/components/entity/TxEntity';
 
+import TokenTransferEncryptedValue from 'client/features/confidential/components/TokenTransferEncryptedValue';
+
 import { Badge } from 'toolkit/chakra/badge';
 import NftEntity from 'ui/shared/entities/nft/NftEntity';
 import ListItemMobileGrid from 'ui/shared/ListItemMobile/ListItemMobileGrid';
 import TimeWithTooltip from 'ui/shared/time/TimeWithTooltip';
-import ConfidentialTokenValue from 'ui/shared/value/ConfidentialTokenValue';
 import TokenValue from 'ui/shared/value/TokenValue';
 
 type Props = {
@@ -84,7 +85,12 @@ const TokenTransfersListItem = ({ item, isLoading, chainData }: Props) => {
         </>
       ) }
 
-      { item.token && item.total && 'value' in item.total && item.total.value !== null && (hasTokenTransferValue(item.token.type, chainData?.app_config)) && (
+      { item.token &&
+        item.total &&
+        'value' in item.total &&
+        item.total.value !== null &&
+        (hasTokenTransferValue(item.token.type, chainData?.app_config)) &&
+        !isConfidential && (
         <>
           <ListItemMobileGrid.Label isLoading={ isLoading }>Amount</ListItemMobileGrid.Label>
           <ListItemMobileGrid.Value>
@@ -98,13 +104,14 @@ const TokenTransfersListItem = ({ item, isLoading, chainData }: Props) => {
         </>
       ) }
 
-      { isConfidential && item.token && (!item.total || !('value' in item.total) || item.total.value === null) && (
+      { isConfidential && item.token && (
         <>
           <ListItemMobileGrid.Label isLoading={ isLoading }>Amount</ListItemMobileGrid.Label>
           <ListItemMobileGrid.Value>
-            <ConfidentialTokenValue
-              token={ item.token }
+            <TokenTransferEncryptedValue
+              transfer={ item }
               loading={ isLoading }
+              showTokenSymbol
             />
           </ListItemMobileGrid.Value>
         </>

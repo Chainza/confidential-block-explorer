@@ -21,7 +21,7 @@ const valueToString = (value: unknown) => {
   return undefined;
 };
 
-const normalizeCtHash = (value: unknown) => {
+export const normalizeCtHash = (value: unknown) => {
   const text = valueToString(value);
 
   if (!text) {

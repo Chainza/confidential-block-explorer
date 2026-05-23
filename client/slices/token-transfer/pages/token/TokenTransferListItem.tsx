@@ -11,6 +11,8 @@ import type { ClusterChainConfig } from 'types/multichain';
 import AddressFromTo from 'client/slices/address/components/from-to/AddressFromTo';
 import TxEntity from 'client/slices/tx/components/entity/TxEntity';
 
+import TokenTransferEncryptedValue from 'client/features/confidential/components/TokenTransferEncryptedValue';
+
 import { Badge } from 'toolkit/chakra/badge';
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import { TruncatedText } from 'toolkit/components/truncation/TruncatedText';
@@ -18,23 +20,23 @@ import NftEntity from 'ui/shared/entities/nft/NftEntity';
 import ListItemMobile from 'ui/shared/ListItemMobile/ListItemMobile';
 import TimeWithTooltip from 'ui/shared/time/TimeWithTooltip';
 import AssetValue from 'ui/shared/value/AssetValue';
-import ConfidentialValue from 'ui/shared/value/ConfidentialValue';
 
 type Props = TokenTransfer & { tokenId?: string; isLoading?: boolean; instance?: TokenInstance; chainData?: ClusterChainConfig };
 
-const TokenTransferListItem = ({
-  token,
-  total,
-  transaction_hash: txHash,
-  from,
-  to,
-  method,
-  timestamp,
-  tokenId,
-  isLoading,
-  instance,
-  chainData,
-}: Props) => {
+const TokenTransferListItem = (props: Props) => {
+  const {
+    token,
+    total,
+    transaction_hash: txHash,
+    from,
+    to,
+    method,
+    timestamp,
+    tokenId,
+    isLoading,
+    instance,
+    chainData,
+  } = props;
   return (
     <ListItemMobile rowGap={ 3 }>
       <Flex justifyContent="space-between" alignItems="center" lineHeight="24px" width="100%">
@@ -106,7 +108,8 @@ const TokenTransferListItem = ({
             <span>Value </span>
             { token.symbol && <TruncatedText text={ token.symbol } loading={ isLoading }/> }
           </Skeleton>
-          <ConfidentialValue
+          <TokenTransferEncryptedValue
+            transfer={ props }
             loading={ isLoading }
             color="text.secondary"
             wordBreak="break-all"

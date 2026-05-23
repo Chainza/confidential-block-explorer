@@ -10,13 +10,14 @@ import AddressFromTo from 'client/slices/address/components/from-to/AddressFromT
 import BlockEntity from 'client/slices/block/components/entity/BlockEntity';
 import TxEntity from 'client/slices/tx/components/entity/TxEntity';
 
+import TokenTransferEncryptedValue from 'client/features/confidential/components/TokenTransferEncryptedValue';
+
 import { Badge } from 'toolkit/chakra/badge';
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import { TableCell, TableRow } from 'toolkit/chakra/table';
 import NftEntity from 'ui/shared/entities/nft/NftEntity';
 import ChainIcon from 'ui/shared/externalChains/ChainIcon';
 import TimeWithTooltip from 'ui/shared/time/TimeWithTooltip';
-import ConfidentialTokenValue from 'ui/shared/value/ConfidentialTokenValue';
 import TokenValue from 'ui/shared/value/TokenValue';
 
 type Props = {
@@ -29,6 +30,16 @@ const TokenTransferTableItem = ({ item, isLoading, chainData }: Props) => {
   const isConfidential = item.token ? isConfidentialTokenType(item.token.type) : false;
 
   const renderValue = () => {
+    if (isConfidential && item.token) {
+      return (
+        <TokenTransferEncryptedValue
+          transfer={ item }
+          loading={ isLoading }
+          showTokenSymbol
+        />
+      );
+    }
+
     if (item.token && item.total && 'value' in item.total && item.total.value !== null) {
       return (
         <TokenValue
@@ -36,15 +47,6 @@ const TokenTransferTableItem = ({ item, isLoading, chainData }: Props) => {
           token={ item.token }
           decimals={ item.total.decimals || '0' }
           layout="vertical"
-          loading={ isLoading }
-        />
-      );
-    }
-
-    if (isConfidential && item.token) {
-      return (
-        <ConfidentialTokenValue
-          token={ item.token }
           loading={ isLoading }
         />
       );
