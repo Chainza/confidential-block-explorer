@@ -17,11 +17,12 @@ import CopyToClipboard from 'ui/shared/CopyToClipboard';
 
 import ContractMethodForm from './form/ContractMethodForm';
 import { getElementId, getElementName } from './useScrollToMethod';
-import { isReadMethod } from './utils';
+import { isConfidentialMethodVariant, isReadMethod } from './utils';
 
 interface Props {
   data: SmartContractMethod;
   index: number;
+  displayIndex?: number;
   id: number;
   addressHash: string;
   sourceAddress?: string;
@@ -31,7 +32,7 @@ interface Props {
   isOpen: boolean;
 }
 
-const ContractAbiItem = ({ data, index, id, addressHash, sourceAddress, tab, onSubmit, isVisible = true, isOpen }: Props) => {
+const ContractAbiItem = ({ data, index, displayIndex, id, addressHash, sourceAddress, tab, onSubmit, isVisible = true, isOpen }: Props) => {
   const [ attempt, setAttempt ] = React.useState(0);
 
   const url = React.useMemo(() => {
@@ -51,6 +52,7 @@ const ContractAbiItem = ({ data, index, id, addressHash, sourceAddress, tab, onS
   }, []);
 
   const isRead = isReadMethod(data);
+  const isConfidential = isConfidentialMethodVariant(data);
 
   return (
     <AccordionItem
@@ -74,7 +76,7 @@ const ContractAbiItem = ({ data, index, id, addressHash, sourceAddress, tab, onS
         >
           <CopyToClipboard text={ url } type="link" ml={ 0 } as="div"/>
           <Box fontWeight={ 500 } display="flex" alignItems="center">
-            { index + 1 }. { data.type === 'fallback' || data.type === 'receive' ? data.type : data.name }
+            { displayIndex ?? index + 1 }{ isConfidential ? 'c' : '' }. { data.type === 'fallback' || data.type === 'receive' ? data.type : data.name }
             { data.type === 'fallback' && (
               <Hint
                 label={
@@ -101,6 +103,7 @@ const ContractAbiItem = ({ data, index, id, addressHash, sourceAddress, tab, onS
             ) }
           </Box>
           <Badge colorPalette={ isRead ? 'purple_alt' : 'blue_alt' } flexShrink={ 0 }>{ isRead ? 'read' : 'write' }</Badge>
+          { isConfidential && <Badge colorPalette="purple" flexShrink={ 0 }>confidential</Badge> }
           { 'method_id' in data && (
             <Badge
               flexShrink={ 0 }

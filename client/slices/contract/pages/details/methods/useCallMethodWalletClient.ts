@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: LicenseRef-Blockscout
 
+import { extractEncryptableValues, insertEncryptedValues } from '@cofhe/abi';
+import type { EncryptedItemInput } from '@cofhe/sdk';
 import React from 'react';
 import { getAddress, type Abi } from 'viem';
 import { useAccount, useSwitchChain, useWriteContract, useSendTransaction } from 'wagmi';
 
 import type { FormSubmitResult, SmartContractMethod } from './types';
 
+import { useCofhe } from 'client/features/confidential/context';
 import useWallet from 'client/features/connect-wallet/hooks/useWallet';
 import useRewardsActivity from 'client/features/rewards/hooks/useRewardsActivity';
 
 import config from 'configs/app';
 import { useMultichainContext } from 'lib/contexts/multichain';
 
-import { getNativeCoinValue } from './utils';
+import { getNativeCoinValue, isConfidentialMethodVariant } from './utils';
 
 const feature = config.features.blockchainInteraction;
 
@@ -32,6 +35,7 @@ export default function useCallMethodWalletClient(): (params: Params) => Promise
   const { trackTransaction, trackTransactionConfirm } = useRewardsActivity();
   const { writeContractAsync } = useWriteContract();
   const { sendTransactionAsync } = useSendTransaction();
+  const { client: cofheClient } = useCofhe();
 
   const { type: walletType } = useWallet({ source: 'Smart contracts' });
 
@@ -83,13 +87,41 @@ export default function useCallMethodWalletClient(): (params: Params) => Promise
       throw new Error('Method name is not defined');
     }
 
+    const writeItem = isConfidentialMethodVariant(item) ? item.original_item : item;
+    const writeArgs = await (async() => {
+      if (!isConfidentialMethodVariant(item)) {
+        return _args;
+      }
+
+      const abi = [ writeItem ] as Abi;
+      const encryptableItems = extractEncryptableValues(abi, methodName, _args as never);
+
+      if (encryptableItems.length === 0) {
+        return _args;
+      }
+
+      const builder = cofheClient.encryptInputs(encryptableItems);
+
+      if (account) {
+        builder.setAccount(account);
+      }
+
+      if (targetChainId) {
+        builder.setChainId(targetChainId);
+      }
+
+      const encryptedValues = await builder.execute() as ReadonlyArray<EncryptedItemInput>;
+
+      return insertEncryptedValues(abi, methodName, _args as never, encryptedValues) as Array<unknown>;
+    })();
+
     // seems like Dynamic WaaS (assigned when user signed up with email) does not estimate gas for transactions
     // so we pass 0 as gas here
     const estimatedGas = feature.isEnabled && feature.connectorType === 'dynamic' && walletType === 'dynamicwaas' ?
       BigInt(0) : undefined;
 
     const hash = await writeContractAsync({
-      args: _args,
+      args: writeArgs,
       // Here we provide the ABI as an array containing only one item from the submitted form.
       // This is a workaround for the issue with the "viem" library.
       // It lacks a "method_id" field to uniquely identify the correct method and instead attempts to find a method based on its name.
@@ -97,7 +129,7 @@ export default function useCallMethodWalletClient(): (params: Params) => Promise
       // See related issues:
       //    - https://github.com/blockscout/frontend/issues/1032,
       //    - https://github.com/blockscout/frontend/issues/1327
-      abi: [ item ] as Abi,
+      abi: [ writeItem ] as Abi,
       functionName: methodName,
       address,
       value,
@@ -117,6 +149,7 @@ export default function useCallMethodWalletClient(): (params: Params) => Promise
     targetChainId,
     trackTransaction,
     account,
+    cofheClient,
     walletType,
     writeContractAsync,
     switchChainAsync,

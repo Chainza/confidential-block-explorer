@@ -15,6 +15,7 @@ import { apos } from 'toolkit/utils/htmlEntities';
 import ContractAbiItem from './ContractAbiItem';
 import useFormSubmit from './useFormSubmit';
 import useScrollToMethod from './useScrollToMethod';
+import { getConfidentialMethodVariant } from './utils';
 
 interface Props {
   abi: Array<SmartContractMethod>;
@@ -25,10 +26,20 @@ interface Props {
 }
 
 const ContractAbi = ({ abi, addressHash, sourceAddress, tab, visibleItems }: Props) => {
-  const [ expandedSections, setExpandedSections ] = React.useState<Array<string>>(abi.length === 1 ? [ '0' ] : []);
+  const renderedItems = React.useMemo(() => {
+    return abi.flatMap((item, originalIndex) => {
+      const confidentialVariant = getConfidentialMethodVariant(item);
+
+      return confidentialVariant ?
+        [ { item, originalIndex }, { item: confidentialVariant, originalIndex } ] :
+        [ { item, originalIndex } ];
+    });
+  }, [ abi ]);
+
+  const [ expandedSections, setExpandedSections ] = React.useState<Array<string>>(renderedItems.length === 1 ? [ '0' ] : []);
   const [ id, setId ] = React.useState(0);
 
-  useScrollToMethod(abi, setExpandedSections);
+  useScrollToMethod(renderedItems.map(({ item }) => item), setExpandedSections);
 
   const handleFormSubmit = useFormSubmit({ addressHash });
 
@@ -37,16 +48,12 @@ const ContractAbi = ({ abi, addressHash, sourceAddress, tab, visibleItems }: Pro
   }, []);
 
   const handleExpandAll = React.useCallback(() => {
-    if (!abi) {
-      return;
-    }
-
-    if (expandedSections.length < abi.length) {
-      setExpandedSections(range(0, abi.length).map(String));
+    if (expandedSections.length < renderedItems.length) {
+      setExpandedSections(range(0, renderedItems.length).map(String));
     } else {
       setExpandedSections([]);
     }
-  }, [ abi, expandedSections.length ]);
+  }, [ expandedSections.length, renderedItems.length ]);
 
   const handleReset = React.useCallback(() => {
     setId((id) => id + 1);
@@ -58,22 +65,23 @@ const ContractAbi = ({ abi, addressHash, sourceAddress, tab, visibleItems }: Pro
     <div>
       <Flex mb={ 3 }>
         <Box fontWeight={ 500 } mr="auto">Contract information</Box>
-        { abi.length > 1 && (
+        { renderedItems.length > 1 && (
           <Link onClick={ handleExpandAll } variant="secondary">
-            { expandedSections.length === abi.length ? 'Collapse' : 'Expand' } all
+            { expandedSections.length === renderedItems.length ? 'Collapse' : 'Expand' } all
           </Link>
         ) }
         <Link onClick={ handleReset } ml={ 3 } variant="secondary">Reset</Link>
       </Flex>
       <AccordionRoot multiple lazyMount position="relative" onValueChange={ handleAccordionStateChange } value={ expandedSections }>
-        { abi.map((item, index) => (
+        { renderedItems.map(({ item, originalIndex }, index) => (
           <ContractAbiItem
             key={ index }
             id={ id }
             index={ index }
+            displayIndex={ originalIndex + 1 }
             data={ item }
             isOpen={ expandedSections.includes(String(index)) }
-            isVisible={ !visibleItems || visibleItems.includes(index) }
+            isVisible={ !visibleItems || visibleItems.includes(originalIndex) }
             addressHash={ addressHash }
             sourceAddress={ sourceAddress }
             tab={ tab }
